@@ -1,29 +1,13 @@
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { HealthResponse } from "../shared/health.js";
-import { createApp } from "./api.js";
+import { createApi } from "./api.js";
 import type { CommandResult, RunOpenSpec } from "./openspec-binary.js";
 
-const INDEX_HTML = '<!doctype html><html><body><div id="root"></div></body></html>';
-const ASSET_JS = "console.log('spa');";
-
-let clientDir: string;
-
-beforeAll(async () => {
-  clientDir = await mkdtemp(join(tmpdir(), "openspec-ui-"));
-  await mkdir(join(clientDir, "assets"), { recursive: true });
-  await writeFile(join(clientDir, "index.html"), INDEX_HTML);
-  await writeFile(join(clientDir, "assets", "index-abc123.js"), ASSET_JS);
-});
-
-afterAll(async () => {
-  await rm(clientDir, { recursive: true, force: true });
-});
-
 function appWithHealth(health: HealthResponse) {
-  return createApp({ clientDir, checkHealth: async () => health });
+  return createApi({ checkHealth: async () => health });
 }
 
 describe("GET /api/health", () => {
@@ -55,7 +39,7 @@ describe("GET /api/health", () => {
 
   it("re-evaluates health on every request rather than caching a response", async () => {
     let status: HealthResponse["status"] = "error";
-    const app = createApp({ clientDir, checkHealth: async () => ({ status }) });
+    const app = createApi({ checkHealth: async () => ({ status }) });
 
     await expect((await app.request("/api/health")).json()).resolves.toEqual({ status: "error" });
     status = "ok";
@@ -64,6 +48,13 @@ describe("GET /api/health", () => {
 });
 
 describe("the /api prefix", () => {
+  it("answers without a build of the web app, and serves nothing outside the prefix", async () => {
+    const api = appWithHealth({ status: "ok" });
+
+    expect((await api.request("/api/health")).status).toBe(200);
+    expect((await api.request("/")).status).toBe(404);
+  });
+
   it("returns a JSON 404 for an unknown API path", async () => {
     const response = await appWithHealth({ status: "ok" }).request("/api/does-not-exist");
 
@@ -84,43 +75,6 @@ describe("the /api prefix", () => {
     const response = await appWithHealth({ status: "ok" }).request("/api/health", { method });
 
     expect([404, 405]).toContain(response.status);
-  });
-});
-
-describe("the SPA fallback", () => {
-  it("serves index.html for a deep link to a client route", async () => {
-    const response = await appWithHealth({ status: "ok" }).request("/changes/some-change");
-
-    expect(response.status).toBe(200);
-    await expect(response.text()).resolves.toBe(INDEX_HTML);
-  });
-
-  it("serves a built asset with its own MIME type rather than the fallback", async () => {
-    const response = await appWithHealth({ status: "ok" }).request("/assets/index-abc123.js");
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toContain("text/javascript");
-    await expect(response.text()).resolves.toBe(ASSET_JS);
-  });
-
-  it("falls back to index.html for a missing asset, because only /api paths 404", async () => {
-    const response = await appWithHealth({ status: "ok" }).request("/assets/missing-000000.js");
-
-    expect(response.status).toBe(200);
-    await expect(response.text()).resolves.toBe(INDEX_HTML);
-  });
-
-  it("refuses to traverse out of the build directory", async () => {
-    const response = await appWithHealth({ status: "ok" }).request("/../package.json");
-
-    await expect(response.text()).resolves.toBe(INDEX_HTML);
-  });
-
-  it("falls back to index.html for a malformed percent-encoded path instead of 500", async () => {
-    const response = await appWithHealth({ status: "ok" }).request("/%zz");
-
-    expect(response.status).toBe(200);
-    await expect(response.text()).resolves.toBe(INDEX_HTML);
   });
 });
 
@@ -151,7 +105,7 @@ describe("the changes and archived API routes", () => {
   let outsideRoot: string;
 
   function appFor(run: RunOpenSpec) {
-    return createApp({ clientDir, adapterOptions: { projectRoot: root, run } });
+    return createApi({ adapterOptions: { projectRoot: root, run } });
   }
 
   beforeEach(async () => {
@@ -395,8 +349,7 @@ describe("the changes and archived API routes", () => {
       await writeFile(join(root, "node_modules", ".openspec.yaml"), "schema: pwned\n", "utf8");
 
       let invocations = 0;
-      const app = createApp({
-        clientDir,
+      const app = createApi({
         adapterOptions: {
           projectRoot: root,
           run: async () => {
@@ -477,7 +430,7 @@ describe("the specs API routes", () => {
   let root: string;
 
   function appFor(run: RunOpenSpec) {
-    return createApp({ clientDir, adapterOptions: { projectRoot: root, run } });
+    return createApi({ adapterOptions: { projectRoot: root, run } });
   }
 
   beforeEach(async () => {
@@ -565,8 +518,7 @@ describe("the specs API routes", () => {
       await writeFile(join(root, "secret", "spec.md"), "## Requirement: Leaked", "utf8");
 
       let invocations = 0;
-      const app = createApp({
-        clientDir,
+      const app = createApi({
         adapterOptions: {
           projectRoot: root,
           run: async () => {

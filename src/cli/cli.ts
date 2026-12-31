@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import openBrowserDefault from "open";
-import type { App } from "../backend/api.js";
-import { createApp } from "../backend/api.js";
 import { detectVersion, resolveBinaryPath, runOpenSpec } from "../backend/openspec-binary.js";
 import { DEFAULT_PORT } from "../shared/ports.js";
 import { type Listener, listen } from "./listen.js";
+import type { App } from "./server.js";
+import { createApp } from "./server.js";
 
 export { DEFAULT_PORT };
 

@@ -1,5 +1,5 @@
 import { type ServerType, serve } from "@hono/node-server";
-import type { App } from "../backend/api.js";
+import type { App } from "./server.js";
 
 /** The interface the dashboard binds. It is never reachable from another host. */
 export const LOOPBACK_HOST = "127.0.0.1";
