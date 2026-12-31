@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
+import { contentTypeFor, readAsset, readIndexHtml } from "../cli/static-files.js";
 import type { HealthResponse } from "../shared/health.js";
 import { checkHealth as defaultCheckHealth } from "./health.js";
 import {
@@ -15,10 +16,9 @@ import {
   resolveSpec,
   toStructuredError,
 } from "./openspec-adapter.js";
-import { contentTypeFor, readAsset, readIndexHtml } from "./static-files.js";
 
 /** The SPA build, as laid out in `dist/` next to the compiled server. */
-export const DEFAULT_CLIENT_DIR = fileURLToPath(new URL("../client", import.meta.url));
+export const DEFAULT_CLIENT_DIR = fileURLToPath(new URL("../web", import.meta.url));
 
 /** The artifact id, by the spec-driven schema's convention, whose files hold spec deltas. */
 const SPECS_ARTIFACT_ID = "specs";

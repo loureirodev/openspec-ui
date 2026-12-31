@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "./app.js";
+import { createApp } from "../backend/api.js";
 import {
   bindWithFallback,
   type CliIo,

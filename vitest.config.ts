@@ -8,16 +8,16 @@ export default defineConfig({
         test: {
           name: "server",
           environment: "node",
-          include: ["src/server/**/*.test.ts", "src/shared/**/*.test.ts"],
+          include: ["src/{backend,cli,shared}/**/*.test.ts"],
         },
       },
       {
         plugins: [react()],
         test: {
-          name: "client",
+          name: "web",
           environment: "jsdom",
-          include: ["src/client/**/*.test.{ts,tsx}"],
-          setupFiles: ["src/client/test-setup.ts"],
+          include: ["src/web/**/*.test.{ts,tsx}"],
+          setupFiles: ["src/web/test-setup.ts"],
         },
       },
     ],

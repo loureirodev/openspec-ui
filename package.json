@@ -25,13 +25,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-    "build:client": "vite build",
+    "build:web": "vite build",
     "build:server": "tsc -p tsconfig.build.json",
-    "build": "pnpm clean && pnpm build:client && pnpm build:server",
+    "build": "pnpm clean && pnpm build:web && pnpm build:server",
     "start": "node bin/openspec-ui.js",
     "dev": "pnpm run --parallel \"/^dev:/\"",
-    "dev:client": "vite",
-    "dev:server": "pnpm build:server && node --watch dist/server/main.js --no-open --port 4321"
+    "dev:web": "vite",
+    "dev:server": "pnpm build:server && node --watch dist/cli/main.js --no-open --port 4321"
   },
   "dependencies": {
     "@hono/node-server": "^2.0.8",

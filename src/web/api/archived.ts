@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ArchivedChangeSummary, ResolvedChange } from "../../server/openspec-adapter.js";
+import type { ArchivedChangeSummary, ResolvedChange } from "../../backend/openspec-adapter.js";
 import { fetchJson } from "./fetch-json.js";
 
-export type { ArchivedChangeSummary } from "../../server/openspec-adapter.js";
+export type { ArchivedChangeSummary } from "../../backend/openspec-adapter.js";
 
 export const archivedQueryKey = ["archived"] as const;
 export const archivedChangeQueryKey = (id: string) => ["archived", id] as const;

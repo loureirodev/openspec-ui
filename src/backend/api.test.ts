@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { HealthResponse } from "../shared/health.js";
-import { createApp } from "./app.js";
+import { createApp } from "./api.js";
 import type { CommandResult, RunOpenSpec } from "./openspec-binary.js";
 
 const INDEX_HTML = '<!doctype html><html><body><div id="root"></div></body></html>';

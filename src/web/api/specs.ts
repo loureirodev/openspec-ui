@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ResolvedSpec, SpecSummary } from "../../server/openspec-adapter.js";
+import type { ResolvedSpec, SpecSummary } from "../../backend/openspec-adapter.js";
 import { fetchJson } from "./fetch-json.js";
 
-export type { ResolvedSpec, SpecDetail, SpecSummary } from "../../server/openspec-adapter.js";
+export type { ResolvedSpec, SpecDetail, SpecSummary } from "../../backend/openspec-adapter.js";
 
 export const specsQueryKey = ["specs"] as const;
 export const specQueryKey = (id: string) => ["specs", id] as const;

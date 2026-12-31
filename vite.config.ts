@@ -3,14 +3,14 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { DEFAULT_PORT } from "./src/shared/ports.js";
 
-const clientRoot = fileURLToPath(new URL("./src/client", import.meta.url));
-const clientOutDir = fileURLToPath(new URL("./dist/client", import.meta.url));
+const webRoot = fileURLToPath(new URL("./src/web", import.meta.url));
+const webOutDir = fileURLToPath(new URL("./dist/web", import.meta.url));
 
 export default defineConfig({
-  root: clientRoot,
+  root: webRoot,
   plugins: [react()],
   build: {
-    outDir: clientOutDir,
+    outDir: webOutDir,
     emptyOutDir: true,
   },
   // Dev only: Vite never writes this into the bundle. In development the SPA is served

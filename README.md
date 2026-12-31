@@ -158,11 +158,11 @@ Contributions are welcome. The project uses [pnpm](https://pnpm.io):
 
 ```bash
 pnpm install
-pnpm dev        # client (Vite) + server, in parallel
+pnpm dev        # web app (Vite) + server, in parallel
 pnpm test       # vitest
 pnpm lint       # biome
 pnpm typecheck  # tsc --noEmit
-pnpm build      # client + server into dist/
+pnpm build      # web app + server into dist/
 ```
 
 The visual design system — colour tokens, typography, the status-icon vocabulary and the stylesheet conventions — is documented in [`DESIGN.md`](./DESIGN.md), and it's the source of truth for anything the UI renders. Agent-facing conventions live in [`AGENTS.md`](./AGENTS.md).
