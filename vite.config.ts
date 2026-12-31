@@ -23,9 +23,12 @@ export default defineConfig({
   // apart in source. They can still drift at runtime: if something already holds this
   // port, the server's bind-and-retry fallback lands on the next one and this proxy
   // answers 502. The port it actually bound is printed on startup.
+  //
+  // The root is `src/web`, so its own `api/*.ts` modules are requested under `/api` too. The
+  // pattern leaves those to Vite; proxied, they would 404 and the page would stay blank.
   server: {
     proxy: {
-      "/api": `http://localhost:${DEFAULT_PORT}`,
+      "^/api(?!/[^/?]+\\.ts(?:\\?|$))": `http://localhost:${DEFAULT_PORT}`,
     },
   },
 });
