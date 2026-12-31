@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ChangeListResult, ResolvedChange } from "../../backend/openspec-adapter.js";
+import type { ChangeListResult, ResolvedChange } from "../../shared/api.js";
 import { fetchJson } from "./fetch-json.js";
 
 export type {
@@ -8,7 +8,7 @@ export type {
   ChangeListResult,
   ResolvedArtifact,
   ResolvedChange,
-} from "../../backend/openspec-adapter.js";
+} from "../../shared/api.js";
 
 export const changesQueryKey = ["changes"] as const;
 export const changeQueryKey = (name: string) => ["changes", name] as const;

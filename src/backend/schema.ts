@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { ResolvedSchema } from "../shared/api.js";
 import type { RunOpenSpec } from "./openspec-binary.js";
 import { runSchemas } from "./openspec-data.js";
 import type { ScopedReader } from "./safe-file.js";
@@ -11,13 +12,6 @@ import type { ScopedReader } from "./safe-file.js";
 
 /** The schema the project falls back to when neither a change nor the project config names one. */
 export const DEFAULT_SCHEMA = "spec-driven";
-
-/** A resolved schema name and whether it was declared or inferred from the fallback. */
-export interface ResolvedSchema {
-  name: string;
-  /** True when no `.openspec.yaml` declared the schema and the project default was assumed. */
-  inferred: boolean;
-}
 
 /**
  * Extracts the `schema:` value from an `.openspec.yaml`/`config.yaml` body. A deliberately

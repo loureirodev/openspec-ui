@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { contentTypeFor, readAsset, readIndexHtml } from "../cli/static-files.js";
+import type { ResolvedArtifact } from "../shared/api.js";
 import type { HealthResponse } from "../shared/health.js";
 import { checkHealth as defaultCheckHealth } from "./health.js";
 import {
@@ -11,7 +12,6 @@ import {
   listChanges,
   listSpecs,
   OpenSpecValidationError,
-  type ResolvedArtifact,
   resolveChange,
   resolveSpec,
   toStructuredError,
