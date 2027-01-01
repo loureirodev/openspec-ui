@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { ArchivedChangeSummary } from "../api/archived.js";
 import { humanizeName } from "../lib/format.js";
+import type { ArchivedChangeSummary } from "../queries/archived.js";
 import { StatusIcon } from "./StatusIcon.js";
 import { Tooltip, TooltipMeta } from "./Tooltip.js";
 

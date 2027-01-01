@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ResolvedSpec, SpecSummary } from "../../shared/api.js";
 import { fetchJson } from "./fetch-json.js";
 
-export type { ResolvedSpec, SpecDetail, SpecSummary } from "../../shared/api.js";
+export type { ResolvedSpec, SpecSummary } from "../../shared/api.js";
 
 export const specsQueryKey = ["specs"] as const;
 export const specQueryKey = (id: string) => ["specs", id] as const;

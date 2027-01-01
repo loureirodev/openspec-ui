@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import type { SpecSummary } from "../api/specs.js";
-import { useSpec, useSpecs } from "../api/specs.js";
 import { SpecBody } from "../components/SpecBody.js";
 import { SpecsSidebar } from "../components/SpecsSidebar.js";
 import { extractRequirementAnchors } from "../markdown/requirement-anchors.js";
+import type { SpecSummary } from "../queries/specs.js";
+import { useSpec, useSpecs } from "../queries/specs.js";
 
 /**
  * The sidebar plus body pane for a selected capability. Fetches the selected spec's detail

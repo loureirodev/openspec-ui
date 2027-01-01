@@ -2,13 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ChangeListResult, ResolvedChange } from "../../shared/api.js";
 import { fetchJson } from "./fetch-json.js";
 
-export type {
-  ArtifactFile,
-  ChangeListItem,
-  ChangeListResult,
-  ResolvedArtifact,
-  ResolvedChange,
-} from "../../shared/api.js";
+export type { ChangeListItem, ResolvedArtifact, ResolvedChange } from "../../shared/api.js";
 
 export const changesQueryKey = ["changes"] as const;
 export const changeQueryKey = (name: string) => ["changes", name] as const;

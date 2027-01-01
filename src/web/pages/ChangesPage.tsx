@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useChange, useChanges } from "../api/changes.js";
 import { Callout } from "../components/Callout.js";
 import { ChangeDetail } from "../components/ChangeDetail.js";
 import { ChangesList } from "../components/ChangesList.js";
+import { useChange, useChanges } from "../queries/changes.js";
 
 /**
  * The detail view for one selected active change, with a way back to the list.

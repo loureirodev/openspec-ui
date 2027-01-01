@@ -34,15 +34,7 @@ import { aggregateProgress } from "./task-progress.js";
  * becomes reachable only when a consuming UI change imports it.
  */
 
-export type { ChangeRef } from "./artifact-source.js";
-export { UNATTRIBUTED_ARTIFACT_ID } from "./artifact-source.js";
-export {
-  OpenSpecToolError,
-  OpenSpecValidationError,
-  toStructuredError,
-} from "./openspec-data.js";
-export { isBareIdentifier, PathEscapeError } from "./safe-file.js";
-export { aggregateProgress, countCheckboxes } from "./task-progress.js";
+export { OpenSpecValidationError, toStructuredError } from "./openspec-data.js";
 
 /** The artifact id whose files hold a change's task checkboxes, under the default schema. */
 const TASKS_ARTIFACT_ID = "tasks";

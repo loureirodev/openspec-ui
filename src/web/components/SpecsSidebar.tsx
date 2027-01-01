@@ -1,6 +1,6 @@
-import type { SpecSummary } from "../api/specs.js";
 import { humanizeName } from "../lib/format.js";
 import type { RequirementAnchor } from "../markdown/requirement-anchors.js";
+import type { SpecSummary } from "../queries/specs.js";
 import { Tooltip } from "./Tooltip.js";
 
 export interface SpecsSidebarProps {

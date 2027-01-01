@@ -13,22 +13,12 @@ export default defineConfig({
     outDir: webOutDir,
     emptyOutDir: true,
   },
-  // Dev only: Vite never writes this into the bundle. In development the SPA is served
-  // by Vite, so `/api` is proxied to the dashboard server that `pnpm dev` starts
-  // alongside it; running `vite` on its own leaves the proxy without a destination. In
-  // production one process serves both, and the client's relative `/api/...` requests
-  // reach it on the same origin without any proxy at all.
-  //
-  // The port is read from the same constant the CLI defaults to, so the two cannot drift
-  // apart in source. They can still drift at runtime: if something already holds this
-  // port, the server's bind-and-retry fallback lands on the next one and this proxy
-  // answers 502. The port it actually bound is printed on startup.
-  //
-  // The root is `src/web`, so its own `api/*.ts` modules are requested under `/api` too. The
-  // pattern leaves those to Vite; proxied, they would 404 and the page would stay blank.
+  // Dev only: needs the server `pnpm dev` starts alongside. If its port is taken, that server
+  // falls back to the next one and this proxy answers 502.
   server: {
     proxy: {
-      "^/api(?!/[^/?]+\\.ts(?:\\?|$))": `http://localhost:${DEFAULT_PORT}`,
+      // Nothing in `src/web` may live under `api/`: Vite would serve it here and the proxy catch it.
+      "/api": `http://localhost:${DEFAULT_PORT}`,
     },
   },
 });

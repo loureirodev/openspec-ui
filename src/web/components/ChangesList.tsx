@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import type { ChangeListItem } from "../api/changes.js";
 import { formatRelativeDate, humanizeName } from "../lib/format.js";
+import type { ChangeListItem } from "../queries/changes.js";
 import { Callout } from "./Callout.js";
 import { Meter } from "./Meter.js";
 import { StatusBadge } from "./StatusBadge.js";

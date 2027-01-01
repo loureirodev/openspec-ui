@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from "react-router";
-import { useHealth } from "./api/health.js";
 import { BrandIcon } from "./components/BrandIcon.js";
 import { BrandWordmark } from "./components/BrandWordmark.js";
 import { Diagnostics } from "./components/Diagnostics.js";
@@ -11,6 +10,7 @@ import { ArchivedPage } from "./pages/ArchivedPage.js";
 import { ChangesPage } from "./pages/ChangesPage.js";
 import { NotFoundPage } from "./pages/NotFoundPage.js";
 import { SpecsPage } from "./pages/SpecsPage.js";
+import { useHealth } from "./queries/health.js";
 
 /**
  * The health gate. No page in this or any later change is meaningful against a broken

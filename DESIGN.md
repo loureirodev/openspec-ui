@@ -302,7 +302,7 @@ The app also ships a favicon (`src/web/public/favicon.svg`, `favicon-16.svg`, li
   path on click, its label truncating with the full path in the tooltip and accessible name),
   then `ThemeToggle`, then `RefreshControl`. A utility added later joins this cluster rather
   than positioning itself.
-- **Stylesheet split.** `src/client/styles.css` (a single file) is now `src/web/styles/`,
+- **Stylesheet split.** The styles live in `src/web/styles/`,
   imported once from `index.css` (itself the sole import in `main.tsx`):
   - `tokens.css` — the `:root` (+ dark-mode) token layer: colour roles, font-family roles,
     spacing/radius primitives. See "Theme resolution" for the light/dark/`data-theme` blocks.

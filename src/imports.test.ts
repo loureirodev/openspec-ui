@@ -58,7 +58,7 @@ describe("imports between the folders of src/", () => {
     ["backend/api.ts", "../web/App.js"],
     ["cli/server.ts", "../web/App.js"],
     ["web/App.tsx", "../backend/api.js"],
-    ["web/api/changes.ts", "../../cli/server.js"],
+    ["web/queries/changes.ts", "../../cli/server.js"],
     ["web/App.tsx", "../unlisted/module.js"],
     ["unlisted/module.ts", "../shared/api.js"],
   ])("%s may not import %s", (path, specifier) => {
@@ -70,8 +70,8 @@ describe("imports between the folders of src/", () => {
     ["backend/api.ts", "./health.js"],
     ["cli/server.ts", "../backend/api.js"],
     ["cli/cli.ts", "../shared/ports.js"],
-    ["web/api/changes.ts", "../../shared/api.js"],
-    ["web/pages/SpecsPage.tsx", "../api/specs.js"],
+    ["web/queries/changes.ts", "../../shared/api.js"],
+    ["web/pages/SpecsPage.tsx", "../queries/specs.js"],
     ["cli/cli.ts", "../../package.json"],
   ])("%s may import %s", (path, specifier) => {
     expect(forbiddenImports(path, `import { x } from "${specifier}";`)).toEqual([]);

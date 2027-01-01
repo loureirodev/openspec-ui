@@ -4,24 +4,19 @@ import { type ApiOptions, createApi } from "../backend/api.js";
 import { contentTypeFor, readAsset, readIndexHtml } from "./static-files.js";
 
 /** The SPA build, as laid out in `dist/` next to the compiled server. */
-export const DEFAULT_CLIENT_DIR = fileURLToPath(new URL("../web", import.meta.url));
+const DEFAULT_CLIENT_DIR = fileURLToPath(new URL("../web", import.meta.url));
 
 export interface AppOptions extends ApiOptions {
   /** The directory holding the built SPA assets. */
   clientDir?: string;
 }
 
-/**
- * Builds the HTTP application without binding a port, so tests can dispatch requests
- * in-process with `app.request(...)`.
- *
- * The API is mounted first: it answers everything under `/api`, unknown paths included, so
- * the fallback after it never hands back the SPA for an API path.
- */
+/** Builds the HTTP application without binding a port, so tests can call `app.request(...)`. */
 export function createApp(options: AppOptions = {}) {
   const { clientDir = DEFAULT_CLIENT_DIR, ...apiOptions } = options;
   const app = new Hono();
 
+  // Mounted first: it answers every `/api` path, unknown ones included, so none reach the SPA.
   app.route("/", createApi(apiOptions));
 
   app.get("*", async (c) => {

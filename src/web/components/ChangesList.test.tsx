@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ChangeListItem } from "../api/changes.js";
+import type { ChangeListItem } from "../queries/changes.js";
 import { ChangesList } from "./ChangesList.js";
 
 function item(overrides: Partial<ChangeListItem> = {}): ChangeListItem {

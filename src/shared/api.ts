@@ -24,19 +24,16 @@ export interface ResolvedSchema {
   inferred: boolean;
 }
 
-/** A single file belonging to an artifact. */
 export interface ArtifactFile {
   /** Absolute path on disk. */
   path: string;
   /** Path relative to the project root, for display. */
   relPath: string;
   /**
-   * Short display label derived from the artifact's file set — see design.md's
-   * distinguishing-segment rule: the file's own basename (without extension) when that's
-   * unique among its siblings, else the distinguishing parent directory name.
+   * Display label: the basename without extension when unique among the artifact's files,
+   * else the distinguishing parent directory name.
    */
   label: string;
-  /** The file's markdown contents. */
   markdown: string;
 }
 
@@ -45,9 +42,8 @@ export interface ResolvedArtifact {
   id: string;
   status?: string;
   /**
-   * Whether this artifact's schema permits many files; a given change may still have one.
-   * A `specs` artifact (`specs/**\/*.md`) is a collection even when a single capability
-   * matched; `proposal` / `design` / `tasks` (literal paths) are not.
+   * Whether the schema permits many files, not whether there are many: `specs` is a
+   * collection even with one file; `proposal`, `design` and `tasks` never are.
    */
   collection: boolean;
   /** The ids of dependency artifacts still missing; present only for a `blocked` binary artifact. */
@@ -73,10 +69,8 @@ export interface ChangeListItem {
   lastModified?: string;
   schema?: ResolvedSchema;
   /**
-   * The change's directory, relative to the project root — an archived change's `path`
-   * reflects its archived location, not the active-changes tree. Relative rather than
-   * absolute so the client's tooltip never leaks the local filesystem layout. Absent when the
-   * change failed to resolve, alongside the rest of that entry's best-effort fields.
+   * The change's current directory (the archived one once archived), absent if it failed to
+   * resolve. Relative to the project root, so the tooltip never leaks the local filesystem.
    */
   path?: string;
   /** Present only when this change failed to resolve; its other fields are then best-effort. */
@@ -84,9 +78,8 @@ export interface ChangeListItem {
 }
 
 /**
- * The result of `GET /api/changes`: the resolved changes and, when the binary's active-change
- * list could not be fetched, a top-level `error`. Archived changes come from the filesystem and
- * are listed regardless, so a broken or missing binary yields a *partial* list rather than none.
+ * The result of `GET /api/changes`. Archived changes come from the filesystem, so a broken or
+ * missing binary yields a partial list rather than none.
  */
 export interface ChangeListResult {
   changes: ChangeListItem[];
@@ -103,9 +96,8 @@ export interface ResolvedChange {
   /** Progress recomputed from the change's task files — independent of the `list --json` count. */
   progress: Progress;
   /**
-   * Present only when the task-bearing artifact could not be read, so `progress` counts
-   * nothing and its zeroes mean "unknown", not "no tasks". Set server-side because which
-   * artifact carries the tasks is a schema concern the client must not encode.
+   * Present only when the tasks could not be read: the zeroes in `progress` mean "unknown".
+   * Set server-side because which artifact carries the tasks is a schema concern.
    */
   progressUnknown?: boolean;
   /** The binary's suggested next steps; present only for the binary source. */
@@ -137,10 +129,8 @@ export interface SpecDetail {
 }
 
 /**
- * The result of `GET /api/specs/:id`: the structured index when it parsed and
- * validated, the raw `spec.md` markdown always, and a structured `error` when the index could
- * not be resolved. `index` and `error` are mutually exclusive — a resolved spec never carries
- * both, and a malformed one carries only `error`.
+ * The result of `GET /api/specs/:id`. The raw markdown is always present; `index` and `error`
+ * are mutually exclusive, and a malformed spec carries only `error`.
  */
 export interface ResolvedSpec {
   id: string;

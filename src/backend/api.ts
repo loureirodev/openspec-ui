@@ -33,9 +33,8 @@ function withHistoricalFlag(artifacts: ResolvedArtifact[]): ResolvedArtifact[] {
 }
 
 /**
- * Builds the `/api` routes, including the JSON 404 for unknown paths beneath the prefix. It
- * serves nothing else and binds no port, so any host can mount it or call it in-process with
- * `api.request(...)`.
+ * Builds the `/api` routes, including the JSON 404 for unknown paths beneath the prefix.
+ * Binds no port, so any host can mount it or call `api.request(...)` in-process.
  */
 export function createApi(options: ApiOptions = {}) {
   const { checkHealth = defaultCheckHealth, adapterOptions = {} } = options;
