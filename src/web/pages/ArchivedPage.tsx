@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useArchived, useArchivedChange } from "../api/archived.js";
 import { ArchivedList } from "../components/ArchivedList.js";
 import { ChangeDetail } from "../components/ChangeDetail.js";
+import { useArchived, useArchivedChange } from "../queries/archived.js";
 
 /** The historical detail view for one selected archived change, with a way back to the list. */
 function ArchivedDetailView({ id, onBack }: { id: string; onBack: () => void }) {

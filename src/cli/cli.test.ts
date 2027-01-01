@@ -3,7 +3,6 @@ import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "./app.js";
 import {
   bindWithFallback,
   type CliIo,
@@ -14,6 +13,7 @@ import {
   runCli,
   USAGE,
 } from "./cli.js";
+import { createApp } from "./server.js";
 
 /** Ports well away from the dashboard's default, so a real dashboard cannot interfere. */
 const TEST_PORT = 45321;

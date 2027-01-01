@@ -1,6 +1,17 @@
 import { readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
-import type { AdapterDeps, ChangeRef, ResolvedArtifact } from "./artifact-source.js";
+import type {
+  ArchivedChangeSummary,
+  ChangeListItem,
+  ChangeListResult,
+  Progress,
+  ResolvedChange,
+  ResolvedSpec,
+  SpecDetail,
+  SpecSummary,
+  StructuredError,
+} from "../shared/api.js";
+import type { AdapterDeps, ChangeRef } from "./artifact-source.js";
 import { resolveArtifacts } from "./artifact-source.js";
 import { collectMarkdown, pathKind } from "./fs-walk.js";
 import { runOpenSpec as defaultRunOpenSpec, type RunOpenSpec } from "./openspec-binary.js";
@@ -10,14 +21,11 @@ import {
   runListChanges,
   runListSpecs,
   runShowSpec,
-  type SpecDetail,
-  type SpecSummary,
-  type StructuredError,
   toStructuredError,
 } from "./openspec-data.js";
 import { createScopedReader, isBareIdentifier } from "./safe-file.js";
-import { type ResolvedSchema, readProjectDefaultSchema, resolveSchemaName } from "./schema.js";
-import { aggregateProgress, type Progress } from "./task-progress.js";
+import { readProjectDefaultSchema, resolveSchemaName } from "./schema.js";
+import { aggregateProgress } from "./task-progress.js";
 
 /**
  * The single module the dashboard's routes import. It is the sole owner of binary
@@ -26,81 +34,10 @@ import { aggregateProgress, type Progress } from "./task-progress.js";
  * becomes reachable only when a consuming UI change imports it.
  */
 
-export type { ArtifactFile, ChangeRef, ResolvedArtifact } from "./artifact-source.js";
-export { UNATTRIBUTED_ARTIFACT_ID } from "./artifact-source.js";
-export type { SpecDetail, SpecSummary } from "./openspec-data.js";
-export {
-  OpenSpecToolError,
-  OpenSpecValidationError,
-  type StructuredError,
-  toStructuredError,
-} from "./openspec-data.js";
-export { isBareIdentifier, PathEscapeError } from "./safe-file.js";
-export type { ResolvedSchema } from "./schema.js";
-export type { Progress } from "./task-progress.js";
-export { aggregateProgress, countCheckboxes } from "./task-progress.js";
+export { OpenSpecValidationError, toStructuredError } from "./openspec-data.js";
 
 /** The artifact id whose files hold a change's task checkboxes, under the default schema. */
 const TASKS_ARTIFACT_ID = "tasks";
-
-/** One entry in a changes list: either a resolved change or, on failure, one carrying an `error`. */
-export interface ChangeListItem {
-  name: string;
-  archived: boolean;
-  /** The binary's list status for an active change; absent for archived changes. */
-  status?: string;
-  completedTasks: number;
-  totalTasks: number;
-  lastModified?: string;
-  schema?: ResolvedSchema;
-  /**
-   * The change's directory, relative to the project root — an archived change's `path`
-   * reflects its archived location, not the active-changes tree. Relative rather than
-   * absolute so the client's tooltip never leaks the local filesystem layout. Absent when the
-   * change failed to resolve, alongside the rest of that entry's best-effort fields.
-   */
-  path?: string;
-  /** Present only when this change failed to resolve; its other fields are then best-effort. */
-  error?: StructuredError;
-}
-
-/**
- * The result of {@link listChanges}: the resolved changes and, when the binary's active-change
- * list could not be fetched, a top-level `error`. Archived changes come from the filesystem and
- * are listed regardless, so a broken or missing binary yields a *partial* list rather than none.
- */
-export interface ChangeListResult {
-  changes: ChangeListItem[];
-  /** Present only when the active-change list failed; `changes` then holds archived changes only. */
-  error?: StructuredError;
-}
-
-/** A change's full detail: its artifacts and recomputed progress, in one uniform shape. */
-export interface ResolvedChange {
-  name: string;
-  archived: boolean;
-  schema: ResolvedSchema;
-  artifacts: ResolvedArtifact[];
-  /** Progress recomputed from the change's task files — independent of the `list --json` count. */
-  progress: Progress;
-  /**
-   * Present only when the task-bearing artifact could not be read, so `progress` counts
-   * nothing and its zeroes mean "unknown", not "no tasks". Set server-side because which
-   * artifact carries the tasks is a schema concern the client must not encode.
-   */
-  progressUnknown?: boolean;
-  /** The binary's suggested next steps; present only for the binary source. */
-  nextSteps?: string[];
-}
-
-/** One archived change discovered on the filesystem, with its name and archived date. */
-export interface ArchivedChangeSummary {
-  name: string;
-  /** The `YYYY-MM-DD` date recovered from the archive directory's name prefix. */
-  archivedDate: string;
-  /** The change's archived directory, relative to the project root, for the row tooltip. */
-  path: string;
-}
 
 /** The adapter's public dependencies. A project root is enough to derive everything else. */
 export interface AdapterOptions {
@@ -424,19 +361,6 @@ export async function listSpecs(options: AdapterOptions = {}): Promise<SpecSumma
 export async function readSpec(id: string, options: AdapterOptions = {}): Promise<SpecDetail> {
   const deps = await resolveDeps(options);
   return runShowSpec(deps.run, id);
-}
-
-/**
- * The hybrid detail {@link resolveSpec} resolves: the structured index when it parsed and
- * validated, the raw `spec.md` markdown always, and a structured `error` when the index could
- * not be resolved. `index` and `error` are mutually exclusive — a resolved spec never carries
- * both, and a malformed one carries only `error`.
- */
-export interface ResolvedSpec {
-  id: string;
-  index?: SpecDetail;
-  markdown: string;
-  error?: StructuredError;
 }
 
 /**

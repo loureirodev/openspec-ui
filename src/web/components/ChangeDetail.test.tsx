@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import type { ResolvedArtifact, ResolvedChange } from "../api/changes.js";
+import type { ResolvedArtifact, ResolvedChange } from "../queries/changes.js";
 import { ChangeDetail } from "./ChangeDetail.js";
 
 /** Artifact overrides need only `id`; `collection` defaults to singular unless stated. */

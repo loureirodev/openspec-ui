@@ -1,4 +1,4 @@
-import type { ResolvedSpec } from "../api/specs.js";
+import type { ResolvedSpec } from "../queries/specs.js";
 import { Callout } from "./Callout.js";
 import { MarkdownViewer } from "./MarkdownViewer.js";
 

@@ -1,3 +1,5 @@
+import type { Progress } from "../shared/api.js";
+
 /**
  * Task-progress counting. Pure functions over file contents: they never read disk or the
  * binary, so progress can be recomputed from already-loaded task markdown. This is the only
@@ -6,12 +8,6 @@
  * changes, `list --json`'s count is authoritative; the two may still be compared, but this
  * module makes each individually correct and reconciles neither.
  */
-
-/** The completed and total checkbox counts for one or more task files. */
-export interface Progress {
-  completed: number;
-  total: number;
-}
 
 /**
  * Any markdown task checkbox, with optional leading indentation and any GFM list marker

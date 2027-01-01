@@ -1,3 +1,4 @@
+import type { SpecDetail, SpecSummary, StructuredError } from "../shared/api.js";
 import type { CommandResult, RunOpenSpec } from "./openspec-binary.js";
 
 /**
@@ -31,20 +32,6 @@ export class OpenSpecToolError extends Error {
     super(message, options);
     this.name = "OpenSpecToolError";
   }
-}
-
-/**
- * A structured, renderable error: identity and category without a raw stack or leaked stderr.
- *
- * Defined here, alongside the error classes it maps, rather than in the adapter: both the
- * adapter and the artifact sources produce these, and the adapter imports the artifact
- * sources, so an adapter-owned definition would close an import cycle.
- */
-export interface StructuredError {
-  kind: "validation" | "tool" | "unknown";
-  message: string;
-  /** Individual validation messages, when the failure was a validation error. */
-  details?: string[];
 }
 
 /** Maps any thrown value onto a structured error safe to render. */
@@ -159,12 +146,6 @@ export function isResolvedRoot(root: ReportedRoot | undefined): root is Reported
   return typeof root.path === "string" && root.path.length > 0;
 }
 
-/** One spec as reported by `list --specs --json`. */
-export interface SpecSummary {
-  id: string;
-  requirementCount: number;
-}
-
 export interface SpecsList {
   specs: SpecSummary[];
   root?: ReportedRoot;
@@ -203,15 +184,6 @@ export interface SchemaInfo {
   description?: string;
   artifacts: string[];
   source?: string;
-}
-
-/** A spec body, as reported by `show <id> --type spec --json`. */
-export interface SpecDetail {
-  id: string;
-  title: string;
-  overview?: string;
-  requirementCount: number;
-  requirements: Array<{ text: string; scenarios: Array<{ rawText: string }> }>;
 }
 
 // --- Command wrappers, one per supported read -------------------------------------------

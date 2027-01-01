@@ -1,7 +1,8 @@
 import { join, parse, relative, sep } from "node:path";
+import type { ArtifactFile, ResolvedArtifact } from "../shared/api.js";
 import { collectMarkdown } from "./fs-walk.js";
 import type { RunOpenSpec } from "./openspec-binary.js";
-import { runStatus, type StructuredError, toStructuredError } from "./openspec-data.js";
+import { runStatus, toStructuredError } from "./openspec-data.js";
 import type { ScopedReader } from "./safe-file.js";
 import { resolveArtifactOrder, resolveSchemaName } from "./schema.js";
 
@@ -21,44 +22,6 @@ import { resolveArtifactOrder, resolveSchemaName } from "./schema.js";
  * try `status --change` and fall back on its failure, because the binary's failure modes for
  * an archived name are indistinguishable from a genuinely broken active change.
  */
-
-/** A single file belonging to an artifact. */
-export interface ArtifactFile {
-  /** Absolute path on disk. */
-  path: string;
-  /** Path relative to the project root, for display. */
-  relPath: string;
-  /**
-   * Short display label derived from the artifact's file set — see design.md's
-   * distinguishing-segment rule: the file's own basename (without extension) when that's
-   * unique among its siblings, else the distinguishing parent directory name.
-   */
-  label: string;
-  /** The file's markdown contents. */
-  markdown: string;
-}
-
-/** One artifact in schema order, with its files. `status` is absent for archived changes. */
-export interface ResolvedArtifact {
-  id: string;
-  status?: string;
-  /**
-   * Whether this artifact's schema permits many files; a given change may still have one.
-   * A `specs` artifact (`specs/**\/*.md`) is a collection even when a single capability
-   * matched; `proposal` / `design` / `tasks` (literal paths) are not.
-   */
-  collection: boolean;
-  /** The ids of dependency artifacts still missing; present only for a `blocked` binary artifact. */
-  missingDeps?: string[];
-  /** Set by the archived detail route on spec-delta artifacts, to frame them as history. */
-  historical?: boolean;
-  files: ArtifactFile[];
-  /**
-   * Present only when this artifact's files could not be read. `files` is then empty and the
-   * artifact's siblings are unaffected — see {@link readArtifactFiles}.
-   */
-  error?: StructuredError;
-}
 
 /** The result of resolving one change's artifacts: the artifacts and, for the binary source
  * only, the `nextSteps` the binary's `status` reported. Absent for the archived filesystem

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
-import type { ResolvedArtifact, ResolvedChange } from "../api/changes.js";
 import { formatRelativeDate, humanizeLabel, humanizeName } from "../lib/format.js";
+import type { ResolvedArtifact, ResolvedChange } from "../queries/changes.js";
 import { Callout } from "./Callout.js";
 import { MarkdownViewer } from "./MarkdownViewer.js";
 import { Meter } from "./Meter.js";

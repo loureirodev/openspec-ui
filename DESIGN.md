@@ -1,6 +1,6 @@
 # OpenSpec UI — Design System
 
-This is the living design-system reference for the dashboard's frontend (`src/client`). It
+This is the living design-system reference for the dashboard's frontend (`src/web`). It
 documents what the UI actually looks like today — tokens, typography, the status-icon
 vocabulary, and layout conventions — so future changes style against it rather than
 re-deriving conventions from reading component code. Update it whenever the visual language
@@ -15,7 +15,7 @@ session only (see "Theme resolution" below) — nothing is persisted.
 
 ## Colour tokens
 
-All colours are OKLCH, defined in `src/client/styles/tokens.css`. Consumers reference roles by
+All colours are OKLCH, defined in `src/web/styles/tokens.css`. Consumers reference roles by
 name — never a raw colour value.
 
 | token | role | light | dark |
@@ -62,7 +62,7 @@ The bare `:root` light palette doubles as the forced-light case, so there is no
 `[data-theme="light"]` palette block — only the `:not([data-theme="light"])` guard that lets
 a forced light theme win under a dark environment.
 
-`data-theme` is set on `<html>` by `useTheme` (`src/client/lib/use-theme.ts`), and only after
+`data-theme` is set on `<html>` by `useTheme` (`src/web/lib/use-theme.ts`), and only after
 the top-bar toggle (`ThemeToggle`) is used. It is **never persisted** — every load starts
 from `prefers-color-scheme`, because the CLI's port-fallback means the origin is not stable
 and a per-origin store could not be relied on. Before the toggle is touched, no attribute is
@@ -71,8 +71,8 @@ pre-paint script is needed: the media query paints the correct first frame.
 
 ## Typography
 
-Three named font-family roles (`src/client/styles/tokens.css`), each with a system fallback so
-the app stays usable offline. Loaded via a Google Fonts `<link>` in `src/client/index.html` —
+Three named font-family roles (`src/web/styles/tokens.css`), each with a system fallback so
+the app stays usable offline. Loaded via a Google Fonts `<link>` in `src/web/index.html` —
 this is a local dev tool, not a self-hosted production app, so a CDN link is fine.
 
 | role | token | stack | used for |
@@ -86,7 +86,7 @@ display size than the previous system-font stack.
 
 ## Status-icon vocabulary (`StatusIcon`)
 
-`src/client/components/StatusIcon.tsx` renders a small inline-SVG icon from a fixed
+`src/web/components/StatusIcon.tsx` renders a small inline-SVG icon from a fixed
 vocabulary — the single source of state-to-glyph mapping, reused everywhere OpenSpec state is
 shown (the changes list, the archived list, the change-detail's artifact tabs, and the
 markdown task checklist). The glyphs are hand-picked line icons from `references/icons`,
@@ -133,7 +133,7 @@ wedge to `completed / total`; it is now a static play glyph. The row's `Meter` (
 and the header's `Meter` (change detail) are the progress indicators — the icon only reports
 which of the three states the change is in.
 
-`StatusBadge` (`src/client/components/StatusBadge.tsx`) pairs this icon with the status as
+`StatusBadge` (`src/web/components/StatusBadge.tsx`) pairs this icon with the status as
 coloured text — there is no filled/tinted pill. On the **change detail's artifact tabs**, the
 icon renders before the artifact's name with no trailing status text badge — the icon already
 carries the state, and the tab's tooltip and accessible name carry the detail (see "Named
@@ -244,7 +244,7 @@ against the raw name; only its on-screen presentation changed.
 ## Brand mark
 
 The top bar renders the project's brand lockup — `BrandIcon` then `BrandWordmark`
-(`src/client/components/`), inlined React components generated once from
+(`src/web/components/`), inlined React components generated once from
 `references/logos/assets/`, rather than an `<img>` or a text label. Both resolve their ink from
 `currentColor` (which inherits `--text`, already themed) and their accent detail from `--brand`
 (above), so one source renders correctly in both themes with no light/dark asset variants and no
@@ -261,13 +261,13 @@ The lockup carries `role="img"` and `aria-label="OpenSpec UI"` on its own wrappe
 individually `aria-hidden`, so the accessible name is announced once, not twice, and removing
 the text brand label does not remove the brand from the accessibility tree.
 
-The app also ships a favicon (`src/client/public/favicon.svg`, `favicon-16.svg`, linked from
+The app also ships a favicon (`src/web/public/favicon.svg`, `favicon-16.svg`, linked from
 `index.html`), which it did not have before this document's most recent revision.
 
 ## Layout and stylesheet conventions
 
 - **Width is a property of the view, layered over a safe shell default.** `.app__main`
-  (`src/client/styles/app.css`) itself caps at `1120px`, centred with `margin: 0 auto` — this is
+  (`src/web/styles/app.css`) itself caps at `1120px`, centred with `margin: 0 auto` — this is
   what a sidebar/second-column view (change/archived detail, the specs browser) needs, and it
   doubles as the default bound for any render path that doesn't opt into something narrower (a
   loading line, an error card, the health diagnostics, the 404 page): nothing can regress to
@@ -302,7 +302,7 @@ The app also ships a favicon (`src/client/public/favicon.svg`, `favicon-16.svg`,
   path on click, its label truncating with the full path in the tooltip and accessible name),
   then `ThemeToggle`, then `RefreshControl`. A utility added later joins this cluster rather
   than positioning itself.
-- **Stylesheet split.** `src/client/styles.css` (a single file) is now `src/client/styles/`,
+- **Stylesheet split.** The styles live in `src/web/styles/`,
   imported once from `index.css` (itself the sole import in `main.tsx`):
   - `tokens.css` — the `:root` (+ dark-mode) token layer: colour roles, font-family roles,
     spacing/radius primitives. See "Theme resolution" for the light/dark/`data-theme` blocks.
@@ -327,7 +327,7 @@ The app also ships a favicon (`src/client/public/favicon.svg`, `favicon-16.svg`,
 
 ## Form controls and icon buttons
 
-`src/client/styles/base.css` defines a small, named vocabulary for the interactive controls
+`src/web/styles/base.css` defines a small, named vocabulary for the interactive controls
 the dashboard uses, so a filter input, a sort `<select>`, or an action button never falls back
 to unstyled native rendering. Every rule resolves colour, border, radius and typography from
 tokens, so all of it holds up unchanged in dark theme.
@@ -358,7 +358,7 @@ background operation:
 ## Frontmatter metadata block
 
 A markdown file that opens with a YAML frontmatter block renders it as **document metadata**,
-before the body and quieter than it (`src/client/styles/markdown.css`, `.markdown-frontmatter`).
+before the body and quieter than it (`src/web/styles/markdown.css`, `.markdown-frontmatter`).
 The dashboard attaches no meaning to any key: values render as the literal text in the file,
 never as a link, a derived label, or a translated status. That is a hard rule, not a default —
 the viewer is schema-agnostic and the same block has to read correctly for a schema nobody here
